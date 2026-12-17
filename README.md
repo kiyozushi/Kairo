@@ -1,4 +1,5 @@
 # Kairo
+[![Kairo Tests](https://github.com/kiyozushi/Kairo/actions/workflows/tests.yml/badge.svg)](https://github.com/kiyozushi/Kairo/actions/workflows/tests.yml)
 
 A Linux desktop configuration manager built with Python and PySide6,
 initially targeting the Niri Wayland compositor.
@@ -26,12 +27,16 @@ Kairo is currently in early development.
 
 - [x] Core application interface
 - [x] Functional navigation
-- [ ] System information dashboard
-- [ ] Niri configuration detection
+- [x] System information dashboard
+- [x] Niri configuration detection
+- [x] Symbolic link detection and resolution
+- [x] Configuration status indicators
+- [x] Automated unit testing
+- [x] Continuous integration with GitHub Actions
+- [ ] Configuration validation
 - [ ] Appearance configuration
 - [ ] Keybinding editor
 - [ ] Input and display management
-- [ ] Configuration validation
 - [ ] Automatic backups and rollback
 - [ ] Desktop configuration profiles
 - [ ] AI-assisted configuration
