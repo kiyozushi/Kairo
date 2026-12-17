@@ -1,7 +1,6 @@
 import sys
 from pathlib import Path
 
-from PySide6.QtWidgets import QApplication, QMainWindow
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -13,6 +12,18 @@ from PySide6.QtWidgets import (
     QLabel,
     QFrame,
     QStackedWidget,
+    QGridLayout,
+)
+
+from core.system_info import (
+    get_username,
+    get_hostname,
+    get_kernel_version,
+    get_architecture,
+    get_os_name,
+    get_wm,
+    get_session_type,
+    get_python_version,
 )
 
 class KairoWindow(QMainWindow):
@@ -35,7 +46,7 @@ class KairoWindow(QMainWindow):
             / "midnight.qss"
             )
 
-        self.setStyleSheet(theme_path.read_text(encoding = "utf-8"))
+        self.setStyleSheet(theme_path.read_text(encoding="utf-8"))
 
     def setup_ui(self):
         central_widget = QWidget()
@@ -91,6 +102,10 @@ class KairoWindow(QMainWindow):
             title.setObjectName("page_title")
 
             page_layout.addWidget(title)
+
+            if item == "Dashboard":
+                self.setup_dashboard(page_layout)
+
             page_layout.addStretch()
 
             self.pages.addWidget(page)
@@ -99,6 +114,57 @@ class KairoWindow(QMainWindow):
 
         main_layout.addWidget(sidebar)
         main_layout.addWidget(self.pages)
+
+    def setup_dashboard(self, layout):
+        """Place the system information on the dashboard"""
+        welcome = QLabel(f"Welcome back, {get_username()}!")
+        welcome.setObjectName("welcome")
+
+        layout.addWidget(welcome)
+
+        system_info = {
+            "Hostname": get_hostname(),
+            "Operating System": get_os_name(),
+            "Kernel": get_kernel_version(),
+            "Architecture": get_architecture(),
+            "Window Manager": f"{get_wm()} ({get_session_type()})",
+            "Python": f"{get_python_version()}"
+        }
+
+        grid = QGridLayout()
+        grid.setSpacing(16)
+
+        for index, (name, value) in enumerate(system_info.items()):
+            card = self.create_info_card(name, value)
+
+            row = index // 2
+            column = index % 2
+
+            grid.addWidget(card, row, column)
+
+        layout.addLayout(grid)
+
+    def create_info_card(self, name, value):
+        """Creates a reusable system info card"""
+        card = QFrame()
+        card.setObjectName("info_card")
+
+        card_layout = QVBoxLayout(card)
+        card_layout.setContentsMargins(20, 20, 20, 20)
+        card_layout.setSpacing(8)
+
+        title = QLabel(name)
+        title.setObjectName("card_name")
+
+        content = QLabel(value)
+        content.setObjectName("card_value")
+        content.setWordWrap(True)
+
+        card_layout.addWidget(title)
+        card_layout.addWidget(content)
+
+        return card
+
 def main():
     app = QApplication(sys.argv)
 

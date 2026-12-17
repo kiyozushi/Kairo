@@ -63,3 +63,31 @@ QFrame#sidebar QPushButton:checked {
     border: 1px solid #493873;
     font-weight: bold;
 }
+
+QLabel#welcome {
+    font-size: 18px;
+    color: #A78BFA;
+    padding-bottom: 16px;
+}
+QFrame#info_card {
+    background-color: #1C1C2B;
+    border: 1px solid #2A2A3D;
+    border-radius: 12px;
+}
+
+QFrame#info_card:hover {
+    border-color: #A78BFA;
+    background-color: #212133;
+}
+
+QLabel#card_title {
+    color: #A78BFA;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QLabel#card_value {
+    color: #F4F4F5;
+    font-size: 18px;
+    font-weight: bold;
+}
