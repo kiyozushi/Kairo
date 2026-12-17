@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QStackedWidget,
     QGridLayout,
+    QScrollArea,
 )
 
 from core.system_info import (
@@ -24,6 +25,12 @@ from core.system_info import (
     get_wm,
     get_session_type,
     get_python_version,
+)
+
+from config.niri import (
+    get_config_path,
+    get_config_status,
+    get_resolved_config_path,
 )
 
 class KairoWindow(QMainWindow):
@@ -62,11 +69,13 @@ class KairoWindow(QMainWindow):
 
         sidebar_layout = QVBoxLayout(sidebar)
         sidebar_layout.setContentsMargins(16, 24, 16, 24)
-        sidebar_layout.setSpacing(0)
-
+        sidebar_layout.setSpacing(6)
+        
         logo = QLabel("Kairo")
         logo.setObjectName("logo")
         sidebar_layout.addWidget(logo)
+        sidebar_layout.addSpacing(20)
+#
 
         self.pages = QStackedWidget()
 
@@ -108,7 +117,15 @@ class KairoWindow(QMainWindow):
 
             page_layout.addStretch()
 
-            self.pages.addWidget(page)
+            if item == "Dashboard":
+                scroll_area = QScrollArea()
+                scroll_area.setWidgetResizable(True)
+                scroll_area.setObjectName("dashboard_scroll")
+                scroll_area.setWidget(page)
+
+                self.pages.addWidget(scroll_area)
+            else:
+                self.pages.addWidget(page)
 
         sidebar_layout.addStretch()
 
@@ -143,6 +160,7 @@ class KairoWindow(QMainWindow):
             grid.addWidget(card, row, column)
 
         layout.addLayout(grid)
+        self.setup_config_section(layout)
 
     def create_info_card(self, name, value):
         """Creates a reusable system info card"""
@@ -164,6 +182,38 @@ class KairoWindow(QMainWindow):
         card_layout.addWidget(content)
 
         return card
+
+    def setup_config_section(self, layout):
+        """Displays the current Niri config info"""
+        config_status = get_config_status()
+
+        heading = QLabel("Configuration")
+        heading.setObjectName("section_title")
+
+        layout.addSpacing(24)
+        layout.addWidget(heading)
+
+        status = self.create_info_card(
+            "Configuration Status",
+            config_status
+        )
+        status.setProperty("configStatus", config_status)
+
+        config_path = self.create_info_card(
+            "Configuration Path",
+            str(get_config_path())
+        )
+
+        layout.addWidget(status)
+        layout.addWidget(config_path)
+
+        if config_status in ("Symlink", "Regular File"):
+            resolved_path = self.create_info_card(
+                "Resolved Path",
+                str(get_resolved_config_path())
+            )
+            layout.addWidget(resolved_path)
+
 
 def main():
     app = QApplication(sys.argv)

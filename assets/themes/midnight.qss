@@ -91,3 +91,70 @@ QLabel#card_value {
     font-size: 18px;
     font-weight: bold;
 }
+
+QLabel#section_title {
+    color: #F4F4F5;
+    font-size: 22px;
+    font-weight: bold;
+    padding-bottom: 8px;
+}
+
+QLabel#card_name {
+    color: #A1A1AA;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QFrame[configStatus="Regular File"] QLabel#card_value {
+    color: #4ADE80;
+}
+
+QFrame[configStatus="Symlink"] QLabel#card_value {
+    color: #67E8F9;
+}
+
+QFrame[configStatus="Missing"] QLabel#card_value {
+    color: #FBBF24;
+}
+
+QFrame[configStatus="Broken Symlink"] QLabel#card_value {
+    color: #F87171;
+}
+
+QFrame[configStatus="Self Referencing Symlink"] QLabel#card_value {
+    color: #ff0000;
+}
+
+QScrollArea#dashboard_scroll {
+    background-color: #0D0D14;
+    border: none;
+}
+
+QScrollArea#dashboard_scroll > QWidget > QWidget {
+    background-color: #0D0D14;
+}
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 8px;
+}
+
+QScrollBar::handle:vertical {
+    background: #36364A;
+    border-radius: 4px;
+    min-height: 30px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #A78BFA;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: transparent;
+}
