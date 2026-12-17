@@ -158,3 +158,25 @@ QScrollBar::add-page:vertical,
 QScrollBar::sub-page:vertical {
     background: transparent;
 }
+
+QPushButton#validate_button {
+    background-color: #A78BFA;
+    color: #0D0D14;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+QPushButton#validate_button:hover {
+    background-color: #C4B5FD;
+}
+
+QPushButton#validate_button:pressed {
+    background-color: #8B5CF6;
+}
+
+QPushButton#validate_button:disabled {
+    background-color: #36364A;
+    color: #A1A1AA;
+}

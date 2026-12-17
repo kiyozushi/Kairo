@@ -1,5 +1,7 @@
 import sys
+
 from pathlib import Path
+from PySide6.QtCore import QThread, Signal
 
 
 from PySide6.QtWidgets import (
@@ -31,7 +33,20 @@ from config.niri import (
     get_config_path,
     get_config_status,
     get_resolved_config_path,
+    validate_config,
 )
+
+class ValidationWorker(QThread):
+    """Run configuration validation in a background thread."""
+
+    result = Signal(bool, str)
+
+    def run(self):
+        try:
+            valid, message = validate_config()
+            self.result.emit(valid, message)
+        except Exception as error:
+            self.result.emit(False, str(error))
 
 class KairoWindow(QMainWindow):
     def __init__(self):
@@ -213,6 +228,50 @@ class KairoWindow(QMainWindow):
                 str(get_resolved_config_path())
             )
             layout.addWidget(resolved_path)
+
+        self.validate_button = QPushButton("Validate Configuration")
+        self.validate_button.setObjectName("validate_button")
+        self.validate_button.clicked.connect(self.run_validation)
+
+        self.validation_result = QLabel("Awaiting validation")
+        self.validation_result.setWordWrap(True)
+
+        layout.addSpacing(16)
+        layout.addWidget(self.validate_button)
+        layout.addWidget(self.validation_result)
+
+    def run_validation(self):
+        """Start configuration validation."""
+        self.validate_button.setEnabled(False)
+        self.validation_result.setText("Validating...")
+
+        self.worker = ValidationWorker(self)
+        self.worker.result.connect(self.display_validation_result)
+        self.worker.finished.connect(self.validation_finished)
+        self.worker.start()
+
+    def display_validation_result(self, valid, message):
+        """Display the configuration validation result."""
+        self.validation_result.setText(message)
+
+        if valid:
+            self.validation_result.setStyleSheet("color: #4ADE80;")
+        else:
+            self.validation_result.setStyleSheet("color: #F87171;")
+
+    def validation_finished(self):
+        """Re-enable validation after the worker finishes."""
+        self.validate_button.setEnabled(True)
+        self.worker.deleteLater()
+        self.worker = None
+
+    def closeEvent(self, event):
+        """Prevent closing while validation is running."""
+        if getattr(self, "worker", None) is not None:
+            event.ignore()
+            return
+
+        super().closeEvent(event)
 
 
 def main():

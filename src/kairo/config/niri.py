@@ -1,3 +1,4 @@
+import subprocess
 from pathlib import Path
 
 def get_config_path() -> Path:
@@ -40,9 +41,35 @@ def get_config_status() -> str:
     else:
         return "Regular File"
 
+def validate_config() -> tuple[bool, str]:
+    """Validate the Niri configuration and return the result."""
+    try:
+        result = subprocess.run(
+            ["niri", "validate", "-c", str(get_config_path())],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
+        if result.returncode == 0:
+            return True, "Configuration is valid"
+
+        return False, result.stderr.strip() or "Validation failed"
+
+    except FileNotFoundError:
+        return False, "Niri is not installed"
+
+    except subprocess.TimeoutExpired:
+        return False, "Configuration validation timed out"
+
 if __name__ == "__main__":
     print(f"Config path: {get_config_path()}")
     print(f"Config exists: {config_exists()}")
     print(f"Symlink exists: {config_is_symlink()}")
     print(f"Post resolving: {get_resolved_config_path()}")
     print(f"Config state: {get_config_status()}")
+
+    valid, message = validate_config()
+
+    print(f"Valid: {valid}")
+    print(f"Message: {message}")
