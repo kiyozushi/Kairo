@@ -1,5 +1,6 @@
 # Kairo
 [![Kairo Tests](https://github.com/kiyozushi/Kairo/actions/workflows/tests.yml/badge.svg)](https://github.com/kiyozushi/Kairo/actions/workflows/tests.yml)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Kairo-CBA6F7?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/Qm77hy325p)
 
 A Linux desktop configuration manager built with Python and PySide6,
 initially targeting the Niri Wayland compositor.
