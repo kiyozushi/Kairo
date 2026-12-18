@@ -1,7 +1,7 @@
 import sys
 
 from pathlib import Path
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QThread, Signal, Qt
 
 
 from PySide6.QtWidgets import (
@@ -16,6 +16,8 @@ from PySide6.QtWidgets import (
     QStackedWidget,
     QGridLayout,
     QScrollArea,
+    QSlider,
+    QPlainTextEdit,
 )
 
 from core.system_info import (
@@ -36,6 +38,13 @@ from config.niri import (
     validate_config,
 )
 
+from config.appearance import (
+    get_window_gaps,
+    get_custom_config_path,
+    preview_window_gaps,
+    apply_window_gaps,
+)
+
 class ValidationWorker(QThread):
     """Run configuration validation in a background thread."""
 
@@ -48,6 +57,28 @@ class ValidationWorker(QThread):
         except Exception as error:
             self.result.emit(False, str(error))
 
+class ApplyWorker(QThread):
+    """Apply appearance changes in a background thread."""
+
+    result = Signal(bool, str)
+
+    def __init__(self, original, gaps):
+        super().__init__()
+        self.original = original
+        self.gaps = gaps
+
+    def run(self):
+        try:
+            outcome = apply_window_gaps(self.original, self.gaps)
+
+            self.result.emit(
+                outcome["success"],
+                outcome["message"]
+            )
+
+        except Exception as error:
+            self.result.emit(False, str(error))
+
 class KairoWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -55,7 +86,7 @@ class KairoWindow(QMainWindow):
         self.setWindowTitle("Kairo")
         self.resize(1100, 700)
         self.setMinimumSize(800, 500)
-        
+
         self.load_theme()
 
         self.setup_ui()
@@ -85,7 +116,7 @@ class KairoWindow(QMainWindow):
         sidebar_layout = QVBoxLayout(sidebar)
         sidebar_layout.setContentsMargins(16, 24, 16, 24)
         sidebar_layout.setSpacing(6)
-        
+
         logo = QLabel("Kairo")
         logo.setObjectName("logo")
         sidebar_layout.addWidget(logo)
@@ -129,6 +160,8 @@ class KairoWindow(QMainWindow):
 
             if item == "Dashboard":
                 self.setup_dashboard(page_layout)
+            elif item == "Appearance":
+                self.setup_appearance(page_layout)
 
             page_layout.addStretch()
 
@@ -239,6 +272,148 @@ class KairoWindow(QMainWindow):
         layout.addSpacing(16)
         layout.addWidget(self.validate_button)
         layout.addWidget(self.validation_result)
+
+    def setup_appearance(self, layout):
+        """Create the desktop appearance controls."""
+        current_gaps = get_window_gaps()
+        self.original_gaps = current_gaps
+        heading = QLabel("Window Layout")
+        heading.setObjectName("section_title")
+
+        layout.addWidget(heading)
+
+        gaps_card = QFrame()
+        gaps_card.setObjectName("info_card")
+
+        gaps_layout = QVBoxLayout(gaps_card)
+        gaps_layout.setContentsMargins(20, 20, 20, 20)
+        gaps_layout.setSpacing(12)
+
+        self.gaps_label = QLabel()
+        self.gaps_label.setObjectName("card_value")
+
+        self.gaps_slider = QSlider(Qt.Orientation.Horizontal)
+        self.gaps_slider.setRange(0, 64)
+
+        if current_gaps is not None:
+            self.gaps_slider.setMaximum(max(64, current_gaps))
+            self.gaps_slider.setValue(current_gaps)
+            self.update_gaps_label(current_gaps)
+        else:
+            self.gaps_label.setText("Window Gaps: Unknown")
+            self.gaps_slider.setEnabled(False)
+
+        self.gaps_slider.valueChanged.connect(self.update_gaps_label)
+
+        gaps_layout.addWidget(self.gaps_label)
+        gaps_layout.addWidget(self.gaps_slider)
+
+        layout.addWidget(gaps_card)
+
+        preview_heading = QLabel("Configuration Preview")
+        preview_heading.setObjectName("section_title")
+
+        self.config_preview = QPlainTextEdit()
+        self.config_preview.setReadOnly(True)
+        self.config_preview.setObjectName("config_preview")
+        self.config_preview.setMaximumHeight(180)
+
+        layout.addSpacing(16)
+        layout.addWidget(preview_heading)
+        layout.addWidget(self.config_preview)
+
+        self.apply_button = QPushButton("Apply Changes")
+        self.apply_button.setObjectName("apply_button")
+        self.apply_button.setEnabled(False)
+        self.apply_button.clicked.connect(self.run_apply)
+        layout.addWidget(self.apply_button)
+
+        self.apply_status = QLabel()
+        self.apply_status.setWordWrap(True)
+        layout.addWidget(self.apply_status)
+
+        self.apply_worker = None
+
+        layout.addWidget(self.apply_button)
+
+        try:
+            self.original_config = get_custom_config_path().read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            self.original_config = None
+            self.config_preview.setPlainText(
+                "Unable to read configuration."
+            )
+            self.gaps_slider.setEnabled(False)
+            return
+
+        self.gaps_slider.valueChanged.connect(self.update_preview)
+
+        if current_gaps is not None:
+            self.update_preview(current_gaps)
+
+    def run_apply(self):
+        """Start applying appearance changes."""
+        if self.apply_worker is not None:
+            return
+
+        if self.original_config is None:
+            return
+        self.apply_button.setEnabled(False)
+        self.gaps_slider.setEnabled(False)
+        self.apply_status.setText("Applying changes...")
+
+        self.apply_worker = ApplyWorker(
+            self.original_config,
+            self.gaps_slider.value()
+        )
+
+        self.apply_worker.result.connect(self.display_apply_result)
+        self.apply_worker.finished.connect(self.apply_finished)
+        self.apply_worker.start()
+
+    def display_apply_result(self, success, message):
+        """Display the result of applying changes."""
+        self.apply_status.setText(message)
+
+        if success:
+            self.apply_status.setStyleSheet("color: #a6e3a1;")
+            self.original_gaps = self.gaps_slider.value()
+            self.original_config = self.config_preview.toPlainText()
+        else:
+            self.apply_status.setStyleSheet("color: #f38ba8;")
+
+    def apply_finished(self):
+        """Restore controls after applying changes."""
+        self.gaps_slider.setEnabled(True)
+
+        self.apply_button.setEnabled(
+            self.gaps_slider.value() != self.original_gaps
+        )
+
+        self.apply_worker.deleteLater()
+        self.apply_worker = None
+
+    def update_gaps_label(self, value: int) -> None:
+        """Update the displayed window gap value"""
+        self.gaps_label.setText(f"Window Gaps: {value}px")
+
+    def update_preview(self, value: int) -> None:
+        """Generate a preview of the proposed configuration"""
+        if self.original_config is None:
+            return
+
+        try:
+            updated_config = preview_window_gaps(
+                self.original_config,
+                value
+            )
+
+            self.config_preview.setPlainText(updated_config)
+            self.apply_button.setEnabled(value != self.original_gaps)
+
+        except ValueError as error:
+            self.config_preview.setPlainText(str(error))
+            self.apply_button.setEnabled(False)
 
     def run_validation(self):
         """Start configuration validation."""

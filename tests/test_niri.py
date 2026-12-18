@@ -81,3 +81,25 @@ def test_validation_failure():
 
         assert valid is False
         assert message == "Invalid configuration"
+
+def test_validation_custom_path(tmp_path):
+    """Check that Kairo validates a supplied configuration path."""
+    config = tmp_path / "custom.kdl"
+    config.touch()
+
+    with patch.object(niri.subprocess, "run") as mock_run:
+        mock_run.return_value = subprocess.CompletedProcess(
+            args=["niri", "validate", "-c", str(config)],
+            returncode=0,
+            stdout="",
+            stderr=""
+        )
+
+        niri.validate_config(config)
+
+        mock_run.assert_called_once_with(
+            ["niri", "validate", "-c", str(config)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )

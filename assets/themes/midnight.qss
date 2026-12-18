@@ -180,3 +180,35 @@ QPushButton#validate_button:disabled {
     background-color: #36364A;
     color: #A1A1AA;
 }
+
+QSlider::groove:horizontal {
+    background: #36364A;
+    height: 6px;
+    border-radius: 3px;
+}
+
+QSlider::sub-page:horizontal {
+    background: #A78BFA;
+    border-radius: 3px;
+}
+
+QSlider::handle:horizontal {
+    background: #C4B5FD;
+    width: 18px;
+    margin: -6px 0;
+    border-radius: 9px;
+}
+
+QSlider::handle:horizontal:hover {
+    background: #DDD6FE;
+}
+
+QPlainTextEdit#config_preview {
+    background-color: #11111B;
+    color: #C4B5FD;
+    border: 1px solid #2A2A3D;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+}

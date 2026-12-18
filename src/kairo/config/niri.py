@@ -41,11 +41,13 @@ def get_config_status() -> str:
     else:
         return "Regular File"
 
-def validate_config() -> tuple[bool, str]:
+def validate_config(config_path: Path | None = None) -> tuple[bool, str]:
     """Validate the Niri configuration and return the result."""
+    if config_path is None:
+        config_path = get_config_path()
     try:
         result = subprocess.run(
-            ["niri", "validate", "-c", str(get_config_path())],
+            ["niri", "validate", "-c", str(config_path)],
             capture_output=True,
             text=True,
             timeout=10,

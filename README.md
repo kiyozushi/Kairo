@@ -29,15 +29,12 @@ Kairo is currently in early development.
 - [x] Functional navigation
 - [x] System information dashboard
 - [x] Niri configuration detection
-- [x] Symbolic link detection and resolution
-- [x] Configuration status indicators
-- [x] Automated unit testing
-- [x] Continuous integration with GitHub Actions
-- [ ] Configuration validation
-- [ ] Appearance configuration
+- [x] Configuration validation
+- [x] Window gaps configuration
+- [x] Automatic backups and rollback
+- [ ] Additional appearance controls
 - [ ] Keybinding editor
 - [ ] Input and display management
-- [ ] Automatic backups and rollback
 - [ ] Desktop configuration profiles
 - [ ] AI-assisted configuration
 
