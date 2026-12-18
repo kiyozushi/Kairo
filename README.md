@@ -3,9 +3,19 @@
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20Kairo-CBA6F7?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/Qm77hy325p)
 
-A Linux desktop configuration manager built with Python and PySide6,
-initially targeting the Niri Wayland compositor.
+A Linux desktop configuration manager built with Python and PySide6, initially targeting the Niri Wayland compositor.
 
+## Community
+
+Join the official Kairo Discord community to:
+
+- Follow development updates and releases
+- Get help and report bugs
+- Suggest new features
+- Share your Linux desktop setups
+- Connect with other Linux enthusiasts
+
+[Join the Kairo Discord](https://discord.gg/Qm77hy325p)
 ## About
 
 I started developing Kairo after spending hours manually configuring
