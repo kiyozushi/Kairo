@@ -212,3 +212,126 @@ QPlainTextEdit#config_preview {
     font-family: "JetBrains Mono", monospace;
     font-size: 13px;
 }
+
+/* Keybindings Page */
+
+#bindings QLineEdit,
+#bindings QComboBox {
+    background-color: #1C1C2B;
+    color: #F4F4F5;
+    border: 1px solid #2A2A3D;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+#bindings QLineEdit:focus,
+#bindings QComboBox:focus {
+    border-color: #A78BFA;
+}
+
+#bindings QComboBox QAbstractItemView {
+    background-color: #1C1C2B;
+    color: #F4F4F5;
+    selection-background-color: #493873;
+    selection-color: #FFFFFF;
+    border: 1px solid #2A2A3D;
+}
+
+#bindings QTableWidget {
+    background-color: #14141F;
+    alternate-background-color: #1C1C2B;
+    color: #F4F4F5;
+    border: 1px solid #2A2A3D;
+    border-radius: 10px;
+    selection-background-color: #493873;
+    selection-color: #FFFFFF;
+}
+
+#bindings QTableWidget::item {
+    padding: 0 12px;
+}
+
+#bindings QHeaderView::section {
+    background-color: #242137;
+    color: #C4B5FD;
+    font-weight: bold;
+    padding: 12px;
+    border: none;
+    border-bottom: 1px solid #493873;
+}
+
+QLabel#binding_status {
+    color: #67E8F9;
+    font-size: 14px;
+}
+
+QLabel#binding_warning {
+    color: #FBBF79;
+    font-size: 14px;
+}
+
+#bindings QComboBox {
+    background-color: #1C1C2B;
+    color: #F4F4F5;
+    border: 1px solid #2A2A3D;
+    border-radius: 8px;
+    padding: 10px 34px 10px 14px;
+    min-width: 75px;
+    combobox-popup: 0;
+}
+
+#bindings QComboBox:hover {
+    background-color: #292940;
+    border-color: #A78BFA;
+}
+
+#bindings QComboBox::drop-down {
+    subcontrol-origin: border;
+    subcontrol-position: center right;
+    width: 32px;
+    border: none;
+    background: transparent;
+}
+
+#bindings QComboBox::down-arrow {
+    width: 10px;
+    height: 10px;
+}
+
+#bindings QComboBox QAbstractItemView {
+    background-color: #1C1C2B;
+    border: 1px solid #493873;
+    padding: 0px;
+    margin: 0px;
+    outline: none;
+}
+
+#bindings QComboBox QAbstractItemView::item {
+    background-color: #1C1C2B;
+    color: #F4F4F5;
+    padding: 8px 12px;
+}
+
+#bindings QComboBox QAbstractItemView::item:selected {
+    background-color: #493873;
+    color: #FFFFFF;
+}
+
+QToolTip {
+    background-color: #1C1C2B;
+    color: #FBBF79;
+    border: 1px solid #FBBF79;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
+    font-family: "Inter";
+}
+
+QToolTip {
+    background-color: #1C1C2B;
+    color: #F4F4F5;
+    border: 1px solid #493873;
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 13px;
+}

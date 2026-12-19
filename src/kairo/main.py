@@ -45,6 +45,8 @@ from config.appearance import (
     apply_window_gaps,
 )
 
+from keybindings_page import KeybindingsPage
+
 class ValidationWorker(QThread):
     """Run configuration validation in a background thread."""
 
@@ -162,8 +164,11 @@ class KairoWindow(QMainWindow):
                 self.setup_dashboard(page_layout)
             elif item == "Appearance":
                 self.setup_appearance(page_layout)
+            elif item == "Keybindings":
+                page_layout.addWidget(KeybindingsPage(), 1)
 
-            page_layout.addStretch()
+            if item != "Keybindings":
+                page_layout.addStretch()
 
             if item == "Dashboard":
                 scroll_area = QScrollArea()
