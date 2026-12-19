@@ -27,6 +27,18 @@ manual configuration.
 
 Kairo is currently in early development.
 
+## Keybindings in v0.6.0
+
+Open **Keybindings** to search by shortcut, title or action. Use **Conflicts Only** to find potential duplicates. Select a custom row, choose **Edit Shortcut**, enter the new combination and review the diff before clicking **Apply Changes**.
+
+Editing targets the HakuSpace Niri layout. Default shortcuts in `~/.config/niri/keybinds.kdl` are read-only. Kairo edits `~/hakucfg/wm/niri-custom.kdl` and expects this line in `~/.config/niri/config.kdl`:
+
+```kdl
+include optional=true "~/hakucfg/wm/niri-custom.kdl"
+```
+
+Kairo uses `niri validate` before and after saving. It backs up the custom file in `~/.local/share/kairo/backups/` and attempts rollback if the final check fails. If another program has changed the file, inspect the backup before restoring it.
+
 ## Current Features
 
 - Custom Midnight Purple interface
@@ -45,7 +57,7 @@ Kairo is currently in early development.
 - [x] Window gaps configuration
 - [x] Automatic backups and rollback
 - [ ] Additional appearance controls
-- [ ] Keybinding editor
+- [x] Keybinding editor
 - [ ] Input and display management
 - [ ] Desktop configuration profiles
 - [ ] **v1.0.0** — Selectable Kairo themes with optional matching desktop wallpapers
@@ -57,6 +69,7 @@ Kairo is currently in early development.
 |------------|---------|
 | Python | Application logic |
 | PySide6 | Graphical user interface |
+| kdl-py | Niri configuration parsing |
 | QSS | Interface styling |
 | Git | Version control |
 
