@@ -48,6 +48,7 @@ Kairo is currently in early development.
 - [ ] Keybinding editor
 - [ ] Input and display management
 - [ ] Desktop configuration profiles
+- [ ] **v1.0.0** — Selectable Kairo themes with optional matching desktop wallpapers
 - [ ] AI-assisted configuration
 
 ## Technologies
