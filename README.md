@@ -48,7 +48,7 @@ Kairo uses `niri validate` before and after saving. It backs up the custom file 
 - External QSS stylesheet support
 
 ## Roadmap
-
+V
 - [x] Core application interface
 - [x] Functional navigation
 - [x] System information dashboard
