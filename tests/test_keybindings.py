@@ -1,7 +1,12 @@
+import pytest
+
 from src.kairo.config.keybindings import (
     Binding,
     parse_bindings,
     find_conflicts,
+    preview_keybinding_change,
+    normalise_shortcut,
+    shortcut_in_use,
 )
 
 from src.kairo.config import keybindings
@@ -148,7 +153,7 @@ def test_invalid_custom_bindings(tmp_path, monkeypatch):
     assert bindings[0].shortcut == "Mod+C"
     assert len(warnings) == 1
     assert "custom.kdl" in warnings[0]
-    
+
 def test_invalid_custom_bindings(tmp_path, monkeypatch):
     """Check that invalid custom KDL preserves defaults."""
     config = tmp_path / "config.kdl"
@@ -225,3 +230,150 @@ def test_repeated_conflicts():
 
     assert len(conflicts) == 1
     assert "mod+r" in conflicts
+
+def test_preview_keybinding_change():
+    """Check that a shortcut can be replaced."""
+    original = "binds {\n    Mod+C { close-window; }\n}"
+
+    result = preview_keybinding_change(
+        original, "Mod+C", "Mod+X"
+    )
+
+    assert result == "binds {\n    Mod+X { close-window; }\n}"
+    assert "Mod+C" in original
+
+def test_preserve_multiline_binding():
+    """Check that binding properties and actions are preserved."""
+    original = """
+    binds {
+        Mod+Grave repeat=false hotkey-overlay-title="Toggle GD Recording" {
+            spawn "fish" "-c" "gd-record";
+        }
+    }
+    """
+
+    result = preview_keybinding_change(
+        original, "Mod+Grave", "Mod+Shift+Grave"
+    )
+
+    assert result == original.replace(
+        "Mod+Grave", "Mod+Shift+Grave"
+    )
+
+def test_preserve_unrelated_configuration():
+    """Check that comments and other settings remain untouched."""
+    original = """
+    // Mod+C is my close shortcut
+    layout {
+        gaps 16
+    }
+
+    binds {
+        Mod+C { close-window; }
+    }
+    """
+
+    result = preview_keybinding_change(
+        original, "Mod+C", "Mod+X"
+    )
+
+    assert "// Mod+C is my close shortcut" in result
+    assert "gaps 16" in result
+    assert "Mod+X { close-window; }" in result
+
+def test_missing_shortcut():
+    """Reject shortcuts that do not exist."""
+    original = "binds {\n    Mod+C { close-window; }\n}"
+
+    with pytest.raises(ValueError):
+        preview_keybinding_change(
+            original, "Mod+Y", "Mod+X"
+        )
+
+def test_ambiguous_shortcut():
+    """Reject multiple matching shortcuts."""
+    original = """
+    binds {
+        Mod+C { close-window; }
+        Mod+C { toggle-overview; }
+    }
+    """
+
+    with pytest.raises(ValueError):
+        preview_keybinding_change(
+            original, "Mod+C", "Mod+X"
+        )
+
+def test_invalid_shortcut():
+    """Reject malformed shortcut input."""
+    original = "binds {\n    Mod+C { close-window; }\n}"
+
+    with pytest.raises(ValueError):
+        preview_keybinding_change(
+            original, "Mod+C", "Mod++X"
+        )
+
+def test_unchanged_shortcut():
+    """Reject changes that leave the shortcut unchanged."""
+    original = "binds {\n    Mod+C { close-window; }\n}"
+
+    with pytest.raises(ValueError):
+        preview_keybinding_change(
+            original, "Mod+C", "Mod+C"
+        )
+
+def test_normalise_modifier_order():
+    """Check that modifier order is normalised."""
+    assert normalise_shortcut("Shift+Mod+R") == "mod+shift+r"
+
+def test_preserve_final_key():
+    """Check that the actual key remains last."""
+    assert normalise_shortcut("Mod+Shift+A") == "mod+shift+a"
+
+def test_normalise_single_key():
+    """Check shortcuts without modifiers."""
+    assert normalise_shortcut("XF86AudioPlay") == "xf86audioplay"
+
+def test_reordered_modifier_conflict():
+    """Detect equivalent shortcuts with reordered modifiers."""
+    bindings = [
+        Binding("Mod+Shift+R", "launcher", "", "Default"),
+        Binding("Shift+Mod+R", "browser", "", "Custom"),
+    ]
+
+    conflicts = find_conflicts(bindings)
+
+    assert conflicts == {"mod+shift+r"}
+
+def test_shortcut_in_use():
+    """Reject an already assigned shortcut."""
+    bindings = [
+        Binding("Mod+C", "close-window", "", "Default"),
+    ]
+
+    assert shortcut_in_use(bindings, "Mod+C") is True
+
+def test_shortcut_available():
+    """Allow an unassigned shortcut."""
+    bindings = [
+        Binding("Mod+C", "close-window", "", "Default"),
+    ]
+
+    assert shortcut_in_use(bindings, "Mod+X") is False
+
+def test_reordered_shortcut_in_use():
+    """Detect occupied shortcuts regardless of modifier order."""
+    bindings = [
+        Binding("Mod+Shift+R", "launcher", "", "Custom"),
+    ]
+
+    assert shortcut_in_use(bindings, "Shift+Mod+R") is True
+
+def test_reordered_unchanged_shortcut():
+    """Reject equivalent shortcut replacements."""
+    original = "binds {\n    Mod+Shift+R { quit; }\n}"
+
+    with pytest.raises(ValueError, match="Shortcut is unchanged"):
+        preview_keybinding_change(
+            original, "Mod+Shift+R", "Shift+Mod+R"
+        )

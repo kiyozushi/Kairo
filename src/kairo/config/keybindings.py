@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 import kdl
+import re
 
 from .appearance import get_custom_config_path
 from .niri import get_config_path
@@ -61,13 +62,22 @@ def load_bindings() -> tuple[list[Binding], list[str]:]:
 
     return bindings, warnings
 
+def normalise_shortcut(shortcut: str) -> str:
+    """Normalise modifier order and capitalisation."""
+    parts = shortcut.casefold().split("+")
+
+    modifiers = sorted(parts[:-1])
+    key = parts[-1]
+
+    return "+".join(modifiers + [key])
+
 def find_conflicts(bindings: list[Binding]) -> set[str]:
     """Identify shortcuts that appear more than once"""
     seen = set()
     conflicts = set()
 
     for binding in bindings:
-        shortcut = binding.shortcut.casefold()
+        shortcut = normalise_shortcut(binding.shortcut)
 
         if shortcut in seen:
             conflicts.add(shortcut)
@@ -75,6 +85,67 @@ def find_conflicts(bindings: list[Binding]) -> set[str]:
         seen.add(shortcut)
 
     return conflicts
+
+def preview_keybinding_change(
+    content: str,
+    old_shortcut: str,
+    new_shortcut: str,
+) -> str:
+    """Preview a shortcut change without modifying any files."""
+
+    if not old_shortcut.strip() or not re.fullmatch(
+        r"[A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)*",
+        new_shortcut,
+    ):
+        raise ValueError("Invalid shortcut format")
+
+    expected = kdl.parse(content)
+    matches = []
+
+    for block in expected.nodes:
+        if block.name == "binds":
+            for node in block.nodes:
+                if node.name.casefold() == old_shortcut.casefold():
+                    matches.append(node)
+
+    if len(matches) != 1:
+        raise ValueError("Expected exactly one matching binding")
+
+    target = matches[0]
+    original = target.name
+
+    if normalise_shortcut(original) == normalise_shortcut(new_shortcut):
+        raise ValueError("Shortcut is unchanged")
+
+    target.name = new_shortcut
+
+    for match in re.finditer(re.escape(original), content):
+        preview = (
+            content[:match.start()]
+            + new_shortcut
+            + content[match.end():]
+        )
+
+        try:
+            if kdl.parse(preview).nodes == expected.nodes:
+                return preview
+        except kdl.ParseError:
+            continue
+
+    raise ValueError("Could not safely locate the shortcut")
+
+def shortcut_in_use(
+    bindings: list[Binding],
+    new_shortcut: str,
+) -> bool:
+    """Check whether a shortcut is already assigned."""
+    target = normalise_shortcut(new_shortcut)
+
+    for binding in bindings:
+        if normalise_shortcut(binding.shortcut) == target:
+            return True
+
+    return False
 
 if __name__ == "__main__":
     bindings, warnings = load_bindings()

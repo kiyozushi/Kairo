@@ -1,5 +1,6 @@
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QBrush
+from shortcut_editor import install_editor
 
 from PySide6.QtWidgets import (
     QWidget,
@@ -18,6 +19,7 @@ from PySide6.QtWidgets import (
 from config.keybindings import (
     load_bindings,
     find_conflicts,
+    normalise_shortcut,
 )
 
 class KeybindingsPage(QWidget):
@@ -130,6 +132,7 @@ class KeybindingsPage(QWidget):
             self.filter_bindings
         )
 
+        install_editor(self, controls)
         self.reload_bindings()
 
     def reload_bindings(self):
@@ -157,7 +160,7 @@ class KeybindingsPage(QWidget):
             )
 
             is_conflict = (
-                binding.shortcut.casefold() in self.conflicts
+                normalise_shortcut(binding.shortcut) in self.conflicts
             )
 
             for column, value in enumerate(values):
@@ -165,7 +168,7 @@ class KeybindingsPage(QWidget):
 
                 if is_conflict:
                     if column == 0:
-                        item.setText(f"⚠ {value}")                    
+                        item.setText(f"⚠ {value}")
                     item.setForeground(
                         QBrush(QColor("#FBBF79"))
                     )
@@ -185,7 +188,7 @@ class KeybindingsPage(QWidget):
                 self.table.setItem(row, column, item)
 
         self.filter_bindings()
-        
+
         self.refresh_button.setText("Refreshed ✓")
 
         QTimer.singleShot(
@@ -214,7 +217,7 @@ class KeybindingsPage(QWidget):
 
             if source == "Conflicts Only":
                 matches_source = (
-                    binding.shortcut.casefold() in self.conflicts
+                    normalise_shortcut(binding.shortcut) in self.conflicts
                 )
             else:
                 matches_source = (
